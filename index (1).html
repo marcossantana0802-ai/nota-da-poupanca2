@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nota da poupança</title>
+<meta name="claude:search" content="Bloco de notas para juntar dinheiro. A pessoa define uma meta, anota valores guardados ou retirados e acompanha quanto falta. Visual de aplicativo moderno, com anel de progresso e botões de cédulas em reais. Cofrinho, poupança, meta de economia.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* app de banco: cartão do saldo no topo, blocos abaixo */
+:root{--fundo:#eef2ef;--bloco:#ffffff;--tinta:#0f1f1a;--fraca:#5c6e66;--linha:#e1e8e4;--verde:#0f7a54;--sobre:#ffffff;--suave:#e6f4ec;--heroi:#0d3b2e;--claro:#ffffff;--lima:#c6f36b;--saida:#c2463f;
+--titulo:'Space Grotesk',system-ui,sans-serif;--texto:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fundo:#0a100e;--bloco:#131c19;--tinta:#e9f2ee;--fraca:#94a8a0;--linha:#23312c;--verde:#5ddb9e;--sobre:#062016;--suave:#17302599;--heroi:#12352a;--saida:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--fundo:#0a100e;--bloco:#131c19;--tinta:#e9f2ee;--fraca:#94a8a0;--linha:#23312c;--verde:#5ddb9e;--sobre:#062016;--suave:#17302599;--heroi:#12352a;--saida:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--fundo);color:var(--tinta);font:15px/1.5 var(--texto);padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:700 22px/1.2 var(--titulo);margin:4px 2px}
+h2{font:600 16px/1.3 var(--titulo);margin:0 0 12px}
+.fraca{color:var(--fraca);font-size:13px;margin:0}
+.heroi{background:radial-gradient(120% 90% at 100% 0%,#1f7357 0%,transparent 60%),var(--heroi);color:var(--claro);border-radius:28px;padding:22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;box-shadow:0 14px 30px -16px rgba(13,59,46,.7)}
+.heroi .info{flex:1;min-width:170px}
+.heroi p{margin:0;font-size:13px;opacity:.82}
+.total{font:700 36px/1.15 var(--titulo);margin:4px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.anel{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--lima) calc(var(--p,0)*1%),rgba(255,255,255,.16) 0);display:grid;place-items:center}
+.anel span{width:74px;height:74px;border-radius:50%;background:var(--heroi);display:grid;place-items:center;font:700 20px var(--titulo)}
+.bloco{background:var(--bloco);border:1px solid var(--linha);border-radius:22px;padding:18px}
+input,button{font:inherit;color:inherit}
+input{display:block;background:var(--fundo);border:1.5px solid transparent;border-radius:14px;padding:12px 14px;width:100%;min-width:0;margin-top:10px;font-size:16px}
+input:focus{outline:0;border-color:var(--verde)}
+button{min-height:48px;touch-action:manipulation;cursor:pointer;background:var(--suave);border:0;border-radius:14px;padding:12px;font-weight:600;transition:transform .12s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.cedulas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cedulas button{color:var(--verde);font:700 17px var(--titulo);padding:15px 4px}
+.par{display:flex;gap:10px;margin-top:12px}
+.par button{flex:1}
+.cheio{background:var(--verde);color:var(--sobre)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+li:first-child{border-top:0}
+li.vazio{color:var(--fraca);font-size:14px}
+li .icone{width:36px;height:36px;border-radius:12px;background:var(--suave);color:var(--verde);display:grid;place-items:center;font-weight:700;flex:none}
+li.saida .icone,li.saida b{color:var(--saida)}
+li .oq{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+li small{display:block;color:var(--fraca)}
+li b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+li button{background:transparent;color:var(--fraca);padding:6px 8px;font-size:13px;min-height:40px}
+@media (max-width:360px){.heroi{padding:18px}.total{font-size:30px}.bloco{padding:14px}.cedulas button{font-size:15px}}
+#aviso{min-height:20px;margin-top:8px;text-align:center}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+body{margin:0;min-height:100vh}
+</style>
+</head>
+<body>
+<main>
+  <h1>Nota da poupança</h1>
+  <section class="heroi">
+    <div class="info">
+      <p id="objetivoTxt">Defina sua meta abaixo</p>
+      <div class="total" id="total">R$ 0,00</div>
+      <p id="falta">Guardado até agora</p>
+    </div>
+    <div class="anel" id="anel" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="100"><span id="pct">0%</span></div>
+  </section>
+  <fieldset id="tudo" disabled style="border:0;padding:0;margin:0;min-width:0;display:contents">
+    <section class="bloco">
+      <h2>Guardei hoje</h2>
+      <div class="cedulas" id="cedulas"></div>
+      <input id="valor" inputmode="decimal" placeholder="Outro valor, ex.: 35,50" aria-label="Valor">
+      <input id="obs" maxlength="80" placeholder="Anotação (opcional)" aria-label="Anotação">
+      <div class="par"><button class="cheio" id="guardar">Guardar</button><button id="retirar">Retirar</button></div>
+      <p class="fraca" id="aviso" role="status">Abrindo sua nota…</p>
+    </section>
+    <section class="bloco"><h2>Histórico</h2><ul id="lista"></ul></section>
+    <section class="bloco">
+      <h2>Minha meta</h2>
+      <input id="nome" maxlength="60" placeholder="Para que você está juntando?" aria-label="Objetivo">
+      <input id="meta" inputmode="decimal" placeholder="Valor da meta, ex.: 5.000" aria-label="Valor da meta">
+      <div class="par"><button id="salvarMeta">Salvar meta</button></div>
+    </section>
+  </fieldset>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let est={nome:'',meta:0,itens:[]}, ref=null, fila=Promise.resolve();
+function centavos(t){
+  let s=t.replace(/[R$\s]/g,'');
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=Number(s);return n>0&&n<1e9?Math.round(n*100):0;
+}
+function aviso(t){$('aviso').textContent=t}
+function salvar(ok){
+  const copia=JSON.parse(JSON.stringify(est));
+  fila=fila.then(async()=>{
+    try{ if(ref)await ref.set(copia); else localStorage.setItem('nota',JSON.stringify(copia)); aviso(ok); }
+    catch(e){aviso('Não consegui salvar. Confira a conexão e tente de novo.')}
+  });
+}
+function desenhar(){
+  const total=est.itens.reduce((s,i)=>s+i.v,0), p=est.meta?Math.max(0,Math.min(100,total/est.meta*100)):0;
+  $('total').textContent=brl(total);
+  $('anel').style.setProperty('--p',p);$('anel').setAttribute('aria-valuenow',Math.floor(p));$('pct').textContent=Math.floor(p)+'%';
+  $('objetivoTxt').textContent=est.meta?(est.nome||'Minha meta')+': '+brl(est.meta):'Defina sua meta abaixo';
+  $('falta').textContent=!est.meta?'Guardado até agora':total>=est.meta?'Meta alcançada. Parabéns!':'Faltam '+brl(est.meta-total);
+  const ul=$('lista');ul.textContent='';
+  if(!est.itens.length){const li=document.createElement('li');li.className='vazio';li.textContent='Nada anotado ainda. Toque numa cédula para começar.';ul.append(li)}
+  [...est.itens].reverse().forEach(it=>{
+    const li=document.createElement('li');if(it.v<0)li.className='saida';
+    const d=document.createElement('span');d.className='oq';d.textContent=it.obs||(it.v<0?'Retirada':'Guardado');
+    const q=document.createElement('small');q.textContent=new Date(it.t).toLocaleDateString('pt-BR');d.append(q);
+    const b=document.createElement('b');b.textContent=(it.v>0?'+':'')+brl(it.v);
+    const x=document.createElement('button');x.textContent='Apagar';
+    x.onclick=()=>{if(x.dataset.ok){est.itens=est.itens.filter(i=>i!==it);desenhar();salvar('Anotação apagada.')}else{x.dataset.ok=1;x.textContent='Confirmar?'}};
+    const ic=document.createElement('span');ic.className='icone';ic.textContent=it.v<0?'−':'+';const dir=document.createElement('b');dir.append(b.textContent,document.createElement('br'),x);li.append(ic,d,dir);ul.append(li);
+  });
+}
+function anotar(v){
+  if(est.itens.length>=1500){aviso('A nota está cheia. Apague anotações antigas.');return}
+  est.itens.push({v,obs:$('obs').value.trim(),t:Date.now()});
+  $('valor').value=$('obs').value='';desenhar();salvar((v>0?'Guardado ':'Retirado ')+brl(Math.abs(v))+'.');
+}
+[2,5,10,20,50,100].forEach(n=>{const b=document.createElement('button');b.textContent='+ R$ '+n;b.onclick=()=>anotar(n*100);$('cedulas').append(b)});
+$('guardar').onclick=()=>{const v=centavos($('valor').value);v?anotar(v):aviso('Digite um valor maior que zero.')};
+$('retirar').onclick=()=>{const v=centavos($('valor').value);v?anotar(-v):aviso('Digite o valor que vai retirar.')};
+$('salvarMeta').onclick=()=>{
+  const v=centavos($('meta').value);if(!v){aviso('Digite o valor da meta.');return}
+  est.meta=v;est.nome=$('nome').value.trim();desenhar();salvar('Meta salva.');
+};
+function pronto(dados){
+  if(dados)est={nome:dados.nome||'',meta:dados.meta||0,itens:(dados.itens||[]).map(i=>({...i}))};
+  $('nome').value=est.nome;$('meta').value=est.meta?(est.meta/100).toLocaleString('pt-BR'):'';
+  $('tudo').disabled=false;aviso('');desenhar();
+}
+function local(){let d=null;try{d=JSON.parse(localStorage.getItem('nota'))}catch(e){}pronto(d);aviso('Salvando só neste aparelho.')}
+desenhar();
+(async()=>{
+  if(!window.claude?.use){local();return}
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  const id=db&&user?await user.id():null;
+  if(!id){local();return}
+  try{ref=db.doc('data/users/'+id+'/nota');const s=await ref.get();pronto(s.exists?s.data():null)}
+  catch(e){aviso('Não consegui abrir sua nota. Recarregue a página.')}
+})();
+</script>
+
+</body>
+</html>
